@@ -1,0 +1,174 @@
+
+<div id="app" style="padding:1rem 0;font-family:var(--font-sans);">
+  <h2 class="sr-only">CCQ картки HSK 3</h2>
+  <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-secondary);margin-bottom:.75rem;">
+    <span id="prog">第 1 个，共 15 个</span>
+    <span id="grp"></span>
+  </div>
+  <div id="dots" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1rem;"></div>
+  <div style="background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem;">
+    <span id="cat" style="display:inline-block;font-size:13px;padding:3px 10px;border-radius:var(--border-radius-md);margin-bottom:1rem;"></span>
+    <p id="zh" style="font-size:32px;font-weight:500;color:var(--color-text-primary);margin:0 0 4px;"></p>
+    <p id="py" style="font-size:14px;color:var(--color-text-secondary);margin:0 0 1.25rem;"></p>
+    <hr style="border:none;border-top:.5px solid var(--color-border-tertiary);margin:1.25rem 0;">
+    <div id="qs"></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:1.25rem;">
+    <button onclick="go(-1)" style="flex:1;">← 上一个</button>
+    <button onclick="go(1)" style="flex:1;">下一个 →</button>
+  </div>
+</div>
+
+<script>
+var W=[
+  {zh:"放假",py:"fàngjià",cat:"时间与行动",cb:"#EEEDFE",cf:"#3C3489",q:[
+    ["直接理解","放假的时候，你需要去上学吗？","不需要。放假就是不用上学、不用上班的意思。"],
+    ["对比区别","今天放假，明天上学。哪天比较轻松？","今天。放假可以休息，不用做功课。"],
+    ["情境运用","老师说：下周一放假。你下周一会做什么？","可以睡懒觉、出去玩，因为不用上学。"]
+  ]},
+  {zh:"历史",py:"lìshǐ",cat:"知识与地点",cb:"#E6F1FB",cf:"#0C447C",q:[
+    ["直接理解","历史课上，你们学的是现在的事还是以前的事？","以前的事。历史是关于过去发生的事。"],
+    ["对比区别","了解武汉的历史，你会读新闻还是读旧书？","读旧书。历史讲的是过去，不是最近的事。"],
+    ["情境运用","黄鹤楼有一千多年的历史。它是新的还是很老的？","很老的。一千多年说明历史很长、很悠久。"]
+  ]},
+  {zh:"城市",py:"chéngshì",cat:"知识与地点",cb:"#E6F1FB",cf:"#0C447C",q:[
+    ["直接理解","城市里的人多还是小村子里的人多？","城市里人更多。城市是大的、人口多的地方。"],
+    ["对比区别","武汉是城市还是村子？你怎么知道？","武汉是城市。人口很多，有商店、地铁和高楼。"],
+    ["情境运用","你住在城市里，每天怎么去上班——走路过田地还是坐地铁？","坐地铁。城市里有公共交通，不是田地。"]
+  ]},
+  {zh:"景色",py:"jǐngsè",cat:"自然与美",cb:"#E1F5EE",cf:"#085041",q:[
+    ["直接理解","你说这里的景色很美，你是说食物好还是风景好看？","风景好看。景色是你用眼睛看到的自然风景。"],
+    ["对比区别","山上的景色和地铁站里的景色，哪个更美？","山上的景色更美。景色通常指自然的、好看的风景。"],
+    ["情境运用","秋天，树叶变黄变红。这时候的景色怎么样？","景色很美。秋天的颜色让风景非常好看。"]
+  ]},
+  {zh:"秋天",py:"qiūtiān",cat:"自然与美",cb:"#E1F5EE",cf:"#085041",q:[
+    ["直接理解","秋天在哪两个季节中间——春天和夏天，还是夏天和冬天？","夏天和冬天中间。秋天是第三个季节。"],
+    ["对比区别","夏天很热，秋天比夏天热还是凉快？","秋天比夏天凉快。秋天气温开始下降。"],
+    ["情境运用","现在是秋天，出门需要穿厚一点的衣服吗？","需要。秋天比夏天冷，要穿多一点的衣服。"]
+  ]},
+  {zh:"舒服",py:"shūfu",cat:"感受与特点",cb:"#FAEEDA",cf:"#633806",q:[
+    ["直接理解","你坐在很软的椅子上休息，你感觉舒服吗？","感觉舒服。舒服是身体或心里感觉很好、很放松。"],
+    ["对比区别","穿太小的鞋子走路，你觉得舒服还是不舒服？","不舒服。鞋子太小会让脚很痛。"],
+    ["情境运用","朋友问你怎么了，你说我不舒服。你的意思是什么？","我身体不好，可能生病了或者感觉不好受。"]
+  ]},
+  {zh:"季节",py:"jìjié",cat:"自然与美",cb:"#E1F5EE",cf:"#085041",q:[
+    ["直接理解","一年有几个季节？它们是什么？","四个：春天、夏天、秋天、冬天。"],
+    ["对比区别","季节和天气一样吗？下雨是季节吗？","不一样。下雨是天气，不是季节。季节是春夏秋冬。"],
+    ["情境运用","你最喜欢哪个季节？为什么？","开放性回答。例如：我最喜欢秋天，因为天气很舒服。"]
+  ]},
+  {zh:"热情",py:"rèqíng",cat:"感受与特点",cb:"#FAEEDA",cf:"#633806",q:[
+    ["直接理解","一个热情的服务员会怎么做——热心帮助还是不理客人？","热心帮助。热情就是对人很友好、很积极。"],
+    ["对比区别","武汉人很热情，这说明他们对游客态度好还是不好？","态度很好。热情的人让人感觉受欢迎。"],
+    ["情境运用","朋友的父母给你做了很多菜，一直问你吃不吃。他们热情吗？","非常热情。他们的行为表现出对客人的友好和关心。"]
+  ]},
+  {zh:"热干面",py:"rè gān miàn",cat:"食物与武汉",cb:"#FAECE7",cf:"#712B13",q:[
+    ["直接理解","热干面是有汤的面还是没有汤的面？","没有汤。干的意思是没有水，热干面是干拌面。"],
+    ["对比区别","热干面和有汤的面条，哪个是干的？","热干面是干的。干就是没有汤、没有水。"],
+    ["情境运用","你去武汉旅游，朋友说一定要吃热干面。你什么时候可以吃到？","早上就可以。热干面是武汉人的早餐。"]
+  ]},
+  {zh:"小吃",py:"xiǎochī",cat:"食物与武汉",cb:"#FAECE7",cf:"#712B13",q:[
+    ["直接理解","小吃是大饭店的正式大餐还是街上卖的小食物？","街上卖的小食物。小吃是简单、便宜、分量小的食物。"],
+    ["对比区别","热干面是武汉的小吃还是高级餐厅的菜？","是小吃。热干面是街头食物，不是高级餐厅的菜。"],
+    ["情境运用","你在武汉逛街，看到很多摊子卖不同的食物。这些是什么？","这些是武汉的小吃。街边摊卖的小食物就叫小吃。"]
+  ]},
+  {zh:"地方",py:"dìfāng",cat:"知识与地点",cb:"#E6F1FB",cf:"#0C447C",q:[
+    ["直接理解","这个地方很漂亮——我说的是一个人还是一个地点？","一个地点。地方是可以去的具体位置。"],
+    ["对比区别","武汉和一个很好的城市，哪个是具体的地方？","武汉。武汉有具体的名字和位置，是真实的地方。"],
+    ["情境运用","朋友问：你最喜欢哪个地方？你怎么回答？","例如：我最喜欢的地方是武汉，因为景色很美，小吃也很好吃。"]
+  ]},
+  {zh:"人山人海",py:"rén shān rén hǎi",cat:"感受与特点",cb:"#FAEEDA",cf:"#633806",q:[
+    ["直接理解","人山人海的地方，人多还是人少？","人非常多。人山人海就是到处都是人，很拥挤。"],
+    ["对比区别","早上六点的公园和节假日的黄鹤楼，哪个更容易人山人海？","节假日的黄鹤楼。放假时游客很多，会非常拥挤。"],
+    ["情境运用","你去黄鹤楼，到处都是游客，走路都很难。你怎么描述？","可以说：黄鹤楼今天人山人海，游客太多了。"]
+  ]},
+  {zh:"比如",py:"bǐrú",cat:"逻辑与连接",cb:"#EEEDFE",cf:"#3C3489",q:[
+    ["直接理解","用比如的时候，你是解释原因还是给例子？","给例子。比如的意思是for example，用来举例说明。"],
+    ["对比区别","比如和因为一样吗？我喜欢秋天，因为天气好——这里可以换成比如吗？","不可以。因为说原因，比如说例子，意思不一样。"],
+    ["情境运用","中国有很多好吃的小吃，___热干面、饺子。这里用什么词？","应该用比如。比如热干面、饺子——这是举例子。"]
+  ]},
+  {zh:"武汉",py:"Wǔhàn",cat:"食物与武汉",cb:"#FAECE7",cf:"#712B13",q:[
+    ["直接理解","武汉是中国的一个城市还是一个国家？","是中国的一个城市，在湖北省，位于中国中部。"],
+    ["对比区别","去武汉旅游需要护照吗？为什么？","不需要。武汉在中国国内，不需要出国。"],
+    ["情境运用","朋友要去武汉旅游。你会推荐他吃什么、看什么？","一定要吃热干面，还要去黄鹤楼，那里景色很美，历史也很长。"]
+  ]},
+  {zh:"黄鹤楼",py:"Huánghè Lóu",cat:"食物与武汉",cb:"#FAECE7",cf:"#712B13",q:[
+    ["直接理解","黄鹤楼是自然景点还是人造的建筑？","是人造的建筑。黄鹤楼是一座古楼，是人建造的。"],
+    ["对比区别","黄鹤楼在北京还是武汉？你怎么知道？","在武汉。黄鹤楼是武汉最有名的历史建筑。"],
+    ["情境运用","黄鹤楼有很长的历史，节假日人山人海。它是有名的地方吗？","是的。有长历史又有很多游客，说明是非常有名的旅游地方。"]
+  ]}
+];
+
+var TC={
+  "直接理解":{bg:"#E6F1FB",fg:"#0C447C"},
+  "对比区别":{bg:"#FAEEDA",fg:"#633806"},
+  "情境运用":{bg:"#E1F5EE",fg:"#085041"}
+};
+
+var cur=0, seen=new Set();
+
+function dots(){
+  var el=document.getElementById('dots');
+  el.innerHTML='';
+  W.forEach(function(_,i){
+    var d=document.createElement('div');
+    d.style.cssText='width:8px;height:8px;border-radius:50%;cursor:pointer;flex-shrink:0;background:'+(i===cur?'#7F77DD':seen.has(i)?'#1D9E75':'var(--color-border-tertiary)');
+    d.onclick=(function(x){return function(){cur=x;render();};})(i);
+    el.appendChild(d);
+  });
+}
+
+function render(){
+  var w=W[cur];
+  seen.add(cur);
+  document.getElementById('prog').textContent='第 '+(cur+1)+' 个，共 '+W.length+' 个';
+  document.getElementById('grp').textContent=w.cat;
+  var ct=document.getElementById('cat');
+  ct.textContent=w.cat; ct.style.background=w.cb; ct.style.color=w.cf;
+  document.getElementById('zh').textContent=w.zh;
+  document.getElementById('py').textContent=w.py;
+  var qs=document.getElementById('qs');
+  qs.innerHTML='';
+  w.q.forEach(function(ccq,i){
+    var tc=TC[ccq[0]]||{bg:'#eee',fg:'#333'};
+    var wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;flex-direction:column;gap:5px;margin-bottom:14px;';
+
+    var badge=document.createElement('span');
+    badge.textContent=ccq[0];
+    badge.style.cssText='display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;background:'+tc.bg+';color:'+tc.fg+';align-self:flex-start;';
+
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;';
+    var num=document.createElement('span');
+    num.textContent='Q'+(i+1);
+    num.style.cssText='font-size:12px;font-weight:500;color:var(--color-text-tertiary);min-width:20px;flex-shrink:0;padding-top:2px;';
+    var qt=document.createElement('span');
+    qt.textContent=ccq[1];
+    qt.style.cssText='font-size:15px;color:var(--color-text-primary);line-height:1.6;';
+    row.appendChild(num); row.appendChild(qt);
+
+    var tog=document.createElement('span');
+    tog.textContent='显示答案';
+    tog.style.cssText='font-size:12px;color:var(--color-text-secondary);cursor:pointer;text-decoration:underline;margin-left:28px;display:inline-block;';
+    var ans=document.createElement('div');
+    ans.textContent='✓ '+ccq[2];
+    ans.style.cssText='display:none;font-size:14px;color:var(--color-text-secondary);margin-left:28px;margin-top:2px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);line-height:1.6;';
+    tog.onclick=function(){
+      var v=ans.style.display==='block';
+      ans.style.display=v?'none':'block';
+      tog.textContent=v?'显示答案':'隐藏答案';
+    };
+
+    wrap.appendChild(badge);
+    wrap.appendChild(row);
+    wrap.appendChild(tog);
+    wrap.appendChild(ans);
+    qs.appendChild(wrap);
+  });
+  dots();
+}
+
+function go(d){ cur=(cur+d+W.length)%W.length; render(); }
+
+render();
+</script>
